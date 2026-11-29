@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -5,21 +6,36 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import engine
+from app.dependencies import context
 from app.errors import register_error_handlers
 from app.routers import chat, file
 from app.seed import seed_data
 
 settings = get_settings()
 
+_app_logger = logging.getLogger("app")
+if not _app_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(
+        logging.Formatter("%(levelname)s:     %(name)s - %(message)s")
+    )
+    _app_logger.addHandler(_handler)
+_app_logger.setLevel(logging.DEBUG if settings.DEBUG else logging.INFO)
+
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("SEEDING DATA")
+    # PGVector creates its tables lazily on first use; force it at startup so
+    # deleting files/embeddings works on a fresh database.
+    await context.vector_store.acreate_collection()
+
+    logger.info("Seeding data")
     await seed_data()
-    print("DATA SEEDED")
 
     yield
-    print("SHUTTING DOWN")
+    logger.info("Shutting down")
     await engine.dispose()
 
 

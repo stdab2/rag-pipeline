@@ -3,11 +3,12 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.models.message import Role
+
 
 class MessageCreate(BaseModel):
     chat_id: UUID
-    content: str
-    role: str
+    content: str = Field(..., min_length=1)
     file_ids: list[UUID] = Field(default_factory=list)
 
 
@@ -16,6 +17,6 @@ class MessageRead(BaseModel):
 
     id: UUID
     chat_id: UUID
-    role: str
+    role: Role
     content: str
     created_at: datetime

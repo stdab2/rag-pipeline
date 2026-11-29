@@ -46,9 +46,7 @@ async def upload_files(
             file = await file_service.save_file(session, uploaded_file)
             yield 'data: {"progress": 40, "stage": "saving file"}\n\n'
 
-            await file_service._generate_and_save_documents(
-                uploaded_file.content_type, file.file_path, file
-            )
+            await file_service.index_file(session, file)
             yield 'data: {"progress": 100, "stage": "done"}\n\n'
         except Exception as exc:
             yield sse_error_event(exc)

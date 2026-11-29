@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     CLIENT_URL: str
     OPENAI_API_KEY: str
     EMBEDDING_MODEL: str
+    CHAT_MODEL: str = "gpt-4o"
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200
     VECTOR_STORE_COLLECTION_NAME: str = "file_embeddings"

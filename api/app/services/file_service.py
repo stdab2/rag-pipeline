@@ -1,5 +1,6 @@
+import logging
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import aiofiles
 import aiofiles.os
@@ -10,10 +11,14 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import BadRequestError, ErrorCode
-from app.models.file import File as FileModel
 from app.repositories.file_repository import FileRepository
-from app.schemas.file import FileCreate, FileRead, FilesDelete
+from app.schemas.file import FILE_NAME_MAX_LENGTH, FileCreate, FileRead, FilesDelete
 from app.services.to_documents_conversion import FileToDocumentsConversionFactory
+
+logger = logging.getLogger(__name__)
+
+UPLOAD_DIR = Path("uploads")
+MAX_EXTENSION_LENGTH = 10
 
 
 class FileService:
@@ -27,45 +32,64 @@ class FileService:
         self.text_splitter = text_splitter
         self.file_repository = file_repository
 
-    def validate_upload(self, uploaded_file: UploadFile) -> None:
-        if not uploaded_file.filename:
+    def validate_upload(self, uploaded_file: UploadFile) -> str:
+        name = Path(uploaded_file.filename or "").name.strip()
+        if name in ("", ".", ".."):
             raise BadRequestError(ErrorCode.INVALID_FILE_NAME, "File name is missing")
+        if len(name) > FILE_NAME_MAX_LENGTH:
+            raise BadRequestError(
+                ErrorCode.INVALID_FILE_NAME,
+                f"File name is longer than {FILE_NAME_MAX_LENGTH} characters",
+            )
+        if not uploaded_file.size:
+            raise BadRequestError(ErrorCode.VALIDATION_ERROR, "File is empty")
         FileToDocumentsConversionFactory.get_converter(uploaded_file.content_type)
+        return name
 
     async def save_file(
         self, session: AsyncSession, uploaded_file: UploadFile
-    ) -> FileModel:
-        UPLOAD_PATH = "uploads"
-        UPLOAD_DIR = Path(UPLOAD_PATH)
+    ) -> FileRead:
+        name = self.validate_upload(uploaded_file)
+        extension = Path(name).suffix.lower()
+        if len(extension) > MAX_EXTENSION_LENGTH:
+            extension = ""
         UPLOAD_DIR.mkdir(exist_ok=True)
+        file_path = UPLOAD_DIR / f"{uuid4().hex}{extension}"
 
-        file_path = UPLOAD_DIR / uploaded_file.filename
         content = await uploaded_file.read()
         async with aiofiles.open(file_path, "wb") as buffer:
             await buffer.write(content)
 
         file_info = FileCreate(
-            name=uploaded_file.filename,
+            name=name,
             content_type=uploaded_file.content_type,
-            size=uploaded_file.size,
+            size=len(content),
         )
-        file: FileRead = await self.file_repository.save_file(
-            session, file_info, str(file_path)
-        )
+        try:
+            return await self.file_repository.save_file(
+                session, file_info, str(file_path)
+            )
+        except Exception:
+            await self._remove_from_disk(file_path)
+            raise
 
-        return file
+    async def index_file(self, session: AsyncSession, file: FileRead) -> None:
+        try:
+            await self._generate_and_save_documents(file)
+        except Exception:
+            logger.warning("Indexing failed for file %s, rolling back upload", file.id)
+            await self.delete_files(session, FilesDelete(file_ids=[file.id]))
+            raise
 
-    async def _generate_and_save_documents(
-        self, content_type: str, file_path: str, file: FileRead
-    ):
+    async def _generate_and_save_documents(self, file: FileRead) -> None:
         documents = FileToDocumentsConversionFactory.get_converter(
-            content_type
-        ).convert(file_path)
+            file.content_type
+        ).convert(file.file_path)
         all_splits = self.text_splitter.split_documents(documents)
-        self.__add_metadata(all_splits, file)
+        self._add_metadata(all_splits, file)
         await self.vector_store.aadd_documents(all_splits)
 
-    def __add_metadata(self, documents: list[Document], file: FileRead):
+    def _add_metadata(self, documents: list[Document], file: FileRead) -> None:
         for doc in documents:
             doc.metadata["file_name"] = file.name
             doc.metadata["file_id"] = str(file.id)
@@ -73,36 +97,35 @@ class FileService:
             doc.metadata["size"] = file.size
 
     async def get_files(self, session: AsyncSession) -> list[FileRead]:
-        files: list[FileRead] = await self.file_repository.get_all_files(session)
-        return files
+        return await self.file_repository.get_all_files(session)
 
     async def similarity_search(
-        self, query: str, file_ids: list[str], top_k: int = 10
+        self, query: str, file_ids: list[UUID], top_k: int = 10
     ) -> list[Document]:
         documents_filter = None
         if file_ids:
             documents_filter = {
                 "file_id": {"$in": [str(file_id) for file_id in file_ids]}
             }
-        results = await self.vector_store.asimilarity_search(
+        return await self.vector_store.asimilarity_search(
             query, k=top_k, filter=documents_filter
         )
-        return results
 
     async def delete_files(self, session: AsyncSession, files_delete: FilesDelete):
-        files: list[FileRead] = await self.file_repository.get_files(
-            session, files_delete
-        )
+        files = await self.file_repository.get_files(session, files_delete)
         await self.file_repository.delete_files(session, files_delete)
 
         for file in files:
-            file_path = Path(file.file_path)
-            try:
-                await aiofiles.os.remove(file_path)
-            except FileNotFoundError:
-                print("File does not exist.")
+            await self._remove_from_disk(Path(file.file_path))
 
     async def reindex_file(self, session: AsyncSession, file_id: UUID):
-        file: FileRead = await self.file_repository.get_file(session, file_id)
+        file = await self.file_repository.get_file(session, file_id)
         await self.file_repository.delete_documents_by_file_id(session, file_id)
-        await self._generate_and_save_documents(file.content_type, file.file_path, file)
+        await self._generate_and_save_documents(file)
+
+    @staticmethod
+    async def _remove_from_disk(file_path: Path) -> None:
+        try:
+            await aiofiles.os.remove(file_path)
+        except FileNotFoundError:
+            logger.warning("File %s was already missing from disk", file_path)

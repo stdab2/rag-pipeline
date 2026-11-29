@@ -5,18 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.message import Message as MessageModel
 from app.models.message import Role
-from app.schemas.message import MessageCreate, MessageRead
+from app.schemas.message import MessageRead
 
 
 class MessageRepository:
     async def save_message(
-        self, session: AsyncSession, message_data: MessageCreate
-    ) -> MessageModel:
-        db_message = MessageModel(
-            chat_id=message_data.chat_id,
-            content=message_data.content,
-            role=Role(message_data.role),
-        )
+        self, session: AsyncSession, chat_id: UUID, role: Role, content: str
+    ) -> MessageRead:
+        db_message = MessageModel(chat_id=chat_id, role=role, content=content)
         session.add(db_message)
         await session.commit()
         await session.refresh(db_message)

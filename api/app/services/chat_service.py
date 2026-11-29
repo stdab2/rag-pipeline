@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.message import Role
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.message_repository import MessageRepository
 from app.schemas.message import MessageCreate, MessageRead
@@ -27,24 +28,19 @@ class ChatService:
     ) -> dict:
         await self.chat_repository.ensure_exists(session, message_data.chat_id)
 
+        search_query = await self.ai_service.rewrite_query(message_data.content)
         documents = await self.file_service.similarity_search(
-            message_data.content, message_data.file_ids
+            search_query, message_data.file_ids
         )
         answer = await self.ai_service.generate_response(
             message_data.content, documents
         )
 
-        user_message: MessageRead = await self.message_repository.save_message(
-            session, message_data
+        user_message = await self.message_repository.save_message(
+            session, message_data.chat_id, Role.USER, message_data.content
         )
-        ai_response: MessageRead = await self.message_repository.save_message(
-            session,
-            MessageCreate(
-                chat_id=message_data.chat_id,
-                content=answer,
-                role="assistant",
-                file_ids=message_data.file_ids,
-            ),
+        ai_response = await self.message_repository.save_message(
+            session, message_data.chat_id, Role.ASSISTANT, answer
         )
         return {"user_message": user_message, "ai_response": ai_response}
 

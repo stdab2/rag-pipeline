@@ -11,7 +11,7 @@ class File(Base):
     __tablename__ = "file"
 
     id: Mapped[UUID] = mapped_column(default=uuid4, primary_key=True)
-    name: Mapped[str] = mapped_column(String(55))
+    name: Mapped[str] = mapped_column(String(255))
     file_path: Mapped[str] = mapped_column(String(255))
     content_type: Mapped[str] = mapped_column(String(50))
     size: Mapped[int] = mapped_column()

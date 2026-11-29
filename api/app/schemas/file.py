@@ -3,9 +3,11 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+FILE_NAME_MAX_LENGTH = 255
+
 
 class FileCreate(BaseModel):
-    name: str = Field(..., max_length=55)
+    name: str = Field(..., max_length=FILE_NAME_MAX_LENGTH)
     content_type: str = Field(..., max_length=50)
     size: int = Field(..., gt=0)
 

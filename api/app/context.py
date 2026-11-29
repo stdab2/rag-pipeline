@@ -37,7 +37,10 @@ class Context:
         self.file_service = FileService(
             self.vector_store, self.text_splitter, self.file_repository
         )
-        self.ai_service = AIService(openai_api_key=self.settings.OPENAI_API_KEY)
+        self.ai_service = AIService(
+            openai_api_key=self.settings.OPENAI_API_KEY,
+            model=self.settings.CHAT_MODEL,
+        )
         self.chat_service = ChatService(
             self.chat_repository,
             self.message_repository,
