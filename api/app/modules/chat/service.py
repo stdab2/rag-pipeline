@@ -41,6 +41,7 @@ class ChatService:
         ai_response = await self.message_repository.save_message(
             session, message_data.chat_id, Role.ASSISTANT, answer
         )
+        await session.commit()
         return {"user_message": user_message, "ai_response": ai_response}
 
     async def get_messages_by_chat_id(

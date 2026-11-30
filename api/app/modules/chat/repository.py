@@ -22,7 +22,7 @@ class MessageRepository:
     ) -> MessageRead:
         db_message = MessageModel(chat_id=chat_id, role=role, content=content)
         session.add(db_message)
-        await session.commit()
+        await session.flush()
         await session.refresh(db_message)
         return MessageRead.model_validate(db_message)
 

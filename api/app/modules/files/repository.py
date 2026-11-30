@@ -19,7 +19,7 @@ class FileRepository:
             size=file_info.size,
         )
         session.add(db_file)
-        await session.commit()
+        await session.flush()
         await session.refresh(db_file)
         return FileRead.model_validate(db_file)
 
@@ -33,7 +33,6 @@ class FileRepository:
         file_ids = [str(file_id) for file_id in files_delete.file_ids]
         query = delete(FileModel).where(FileModel.id.in_(file_ids))
         await session.execute(query)
-        await session.commit()
 
     async def get_files(
         self, session: AsyncSession, files_delete: FilesDelete

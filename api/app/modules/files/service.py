@@ -70,12 +70,15 @@ class FileService:
             size=len(content),
         )
         try:
-            return await self.file_repository.save_file(
+            file = await self.file_repository.save_file(
                 session, file_info, str(file_path)
             )
+            await session.commit()
         except Exception:
+            await session.rollback()
             await self._remove_from_disk(file_path)
             raise
+        return file
 
     async def index_file(self, session: AsyncSession, file: FileRead) -> None:
         try:
@@ -102,8 +105,13 @@ class FileService:
 
     async def delete_files(self, session: AsyncSession, files_delete: FilesDelete):
         files = await self.file_repository.get_files(session, files_delete)
-        await self.retriever.delete_by_file_ids(session, files_delete.file_ids)
-        await self.file_repository.delete_files(session, files_delete)
+        try:
+            await self.retriever.delete_by_file_ids(session, files_delete.file_ids)
+            await self.file_repository.delete_files(session, files_delete)
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
 
         for file in files:
             await self._remove_from_disk(Path(file.file_path))
