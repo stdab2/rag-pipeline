@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.chat.models import Role
 from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.schemas import MessageCreate, MessageRead
-from app.modules.files.service import FileService
 from app.rag.generation import AIService
+from app.rag.retrieval import Retriever
 
 
 class ChatService:
@@ -14,12 +14,12 @@ class ChatService:
         self,
         chat_repository: ChatRepository,
         message_repository: MessageRepository,
-        file_service: FileService,
+        retriever: Retriever,
         ai_service: AIService,
     ):
         self.chat_repository = chat_repository
         self.message_repository = message_repository
-        self.file_service = file_service
+        self.retriever = retriever
         self.ai_service = ai_service
 
     async def get_ai_response(
@@ -28,7 +28,7 @@ class ChatService:
         await self.chat_repository.ensure_exists(session, message_data.chat_id)
 
         search_query = await self.ai_service.rewrite_query(message_data.content)
-        documents = await self.file_service.similarity_search(
+        documents = await self.retriever.similarity_search(
             search_query, message_data.file_ids
         )
         answer = await self.ai_service.generate_response(

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ErrorCode, NotFoundError
@@ -33,13 +33,6 @@ class FileRepository:
         file_ids = [str(file_id) for file_id in files_delete.file_ids]
         query = delete(FileModel).where(FileModel.id.in_(file_ids))
         await session.execute(query)
-        await session.execute(
-            text("""
-                DELETE FROM langchain_pg_embedding
-                WHERE cmetadata->>'file_id' = ANY(:file_ids)
-            """),
-            {"file_ids": file_ids},
-        )
         await session.commit()
 
     async def get_files(
@@ -56,13 +49,3 @@ class FileRepository:
         if file is None:
             raise NotFoundError(ErrorCode.FILE_NOT_FOUND, "File not found")
         return FileRead.model_validate(file)
-
-    async def delete_documents_by_file_id(self, session: AsyncSession, file_id: UUID):
-        await session.execute(
-            text("""
-                DELETE FROM langchain_pg_embedding
-                WHERE cmetadata->>'file_id' = ANY(:file_ids)
-            """),
-            {"file_ids": [str(file_id)]},
-        )
-        await session.commit()

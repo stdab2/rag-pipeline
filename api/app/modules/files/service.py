@@ -5,9 +5,6 @@ from uuid import UUID, uuid4
 import aiofiles
 import aiofiles.os
 from fastapi import UploadFile
-from langchain_core.documents import Document
-from langchain_postgres import PGVector
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequestError, ErrorCode
@@ -19,6 +16,8 @@ from app.modules.files.schemas import (
     FilesDelete,
 )
 from app.rag.ingestion.loaders import FileToDocumentsConversionFactory
+from app.rag.ingestion.pipeline import IngestionPipeline
+from app.rag.retrieval import Retriever
 
 logger = logging.getLogger(__name__)
 
@@ -29,13 +28,13 @@ MAX_EXTENSION_LENGTH = 10
 class FileService:
     def __init__(
         self,
-        vector_store: PGVector,
-        text_splitter: RecursiveCharacterTextSplitter,
         file_repository: FileRepository,
+        ingestion_pipeline: IngestionPipeline,
+        retriever: Retriever,
     ):
-        self.vector_store = vector_store
-        self.text_splitter = text_splitter
         self.file_repository = file_repository
+        self.ingestion_pipeline = ingestion_pipeline
+        self.retriever = retriever
 
     def validate_upload(self, uploaded_file: UploadFile) -> str:
         name = Path(uploaded_file.filename or "").name.strip()
@@ -80,44 +79,30 @@ class FileService:
 
     async def index_file(self, session: AsyncSession, file: FileRead) -> None:
         try:
-            await self._generate_and_save_documents(file)
+            await self._ingest(file)
         except Exception:
             logger.warning("Indexing failed for file %s, rolling back upload", file.id)
             await self.delete_files(session, FilesDelete(file_ids=[file.id]))
             raise
 
-    async def _generate_and_save_documents(self, file: FileRead) -> None:
-        documents = FileToDocumentsConversionFactory.get_converter(
-            file.content_type
-        ).convert(file.file_path)
-        all_splits = self.text_splitter.split_documents(documents)
-        self._add_metadata(all_splits, file)
-        await self.vector_store.aadd_documents(all_splits)
-
-    def _add_metadata(self, documents: list[Document], file: FileRead) -> None:
-        for doc in documents:
-            doc.metadata["file_name"] = file.name
-            doc.metadata["file_id"] = str(file.id)
-            doc.metadata["content_type"] = file.content_type
-            doc.metadata["size"] = file.size
+    async def _ingest(self, file: FileRead) -> None:
+        await self.ingestion_pipeline.ingest(
+            file.file_path,
+            file.content_type,
+            metadata={
+                "file_name": file.name,
+                "file_id": str(file.id),
+                "content_type": file.content_type,
+                "size": file.size,
+            },
+        )
 
     async def get_files(self, session: AsyncSession) -> list[FileRead]:
         return await self.file_repository.get_all_files(session)
 
-    async def similarity_search(
-        self, query: str, file_ids: list[UUID], top_k: int = 10
-    ) -> list[Document]:
-        documents_filter = None
-        if file_ids:
-            documents_filter = {
-                "file_id": {"$in": [str(file_id) for file_id in file_ids]}
-            }
-        return await self.vector_store.asimilarity_search(
-            query, k=top_k, filter=documents_filter
-        )
-
     async def delete_files(self, session: AsyncSession, files_delete: FilesDelete):
         files = await self.file_repository.get_files(session, files_delete)
+        await self.retriever.delete_by_file_ids(session, files_delete.file_ids)
         await self.file_repository.delete_files(session, files_delete)
 
         for file in files:
@@ -125,8 +110,9 @@ class FileService:
 
     async def reindex_file(self, session: AsyncSession, file_id: UUID):
         file = await self.file_repository.get_file(session, file_id)
-        await self.file_repository.delete_documents_by_file_id(session, file_id)
-        await self._generate_and_save_documents(file)
+        await self.retriever.delete_by_file_ids(session, [file_id])
+        await session.commit()
+        await self._ingest(file)
 
     @staticmethod
     async def _remove_from_disk(file_path: Path) -> None:

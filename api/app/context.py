@@ -8,6 +8,8 @@ from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
 from app.modules.files.service import FileService
 from app.rag.generation import AIService
+from app.rag.ingestion.pipeline import IngestionPipeline
+from app.rag.retrieval import Retriever
 
 
 class Context:
@@ -33,8 +35,12 @@ class Context:
         self.chat_repository = ChatRepository()
         self.file_repository = FileRepository()
         self.message_repository = MessageRepository()
+        self.retriever = Retriever(self.vector_store)
+        self.ingestion_pipeline = IngestionPipeline(
+            self.vector_store, self.text_splitter
+        )
         self.file_service = FileService(
-            self.vector_store, self.text_splitter, self.file_repository
+            self.file_repository, self.ingestion_pipeline, self.retriever
         )
         self.ai_service = AIService(
             openai_api_key=self.settings.OPENAI_API_KEY,
@@ -43,7 +49,7 @@ class Context:
         self.chat_service = ChatService(
             self.chat_repository,
             self.message_repository,
-            self.file_service,
+            self.retriever,
             self.ai_service,
         )
 
