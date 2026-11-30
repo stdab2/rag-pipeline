@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 
-from app.errors import ErrorCode, UnsupportedMediaTypeError
+from app.core.errors import ErrorCode, UnsupportedMediaTypeError
 
 
 class FileToDocumentsConversion(ABC):

@@ -2,8 +2,8 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
+from app.core.errors import ErrorResponse
 from app.dependencies import ChatServiceDependency, SessionDependency
-from app.errors import ErrorResponse
 from app.schemas.message import MessageCreate, MessageRead
 
 router = APIRouter(

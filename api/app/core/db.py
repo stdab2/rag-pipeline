@@ -1,14 +1,19 @@
 from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
 
-from app.config import get_settings
+from app.core.config import get_settings
 
 settings = get_settings()
 
 engine = create_async_engine(settings.POSTGRES_DB_URL, echo=settings.DEBUG)
 
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

@@ -10,7 +10,7 @@ from langchain_postgres import PGVector
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.errors import BadRequestError, ErrorCode
+from app.core.errors import BadRequestError, ErrorCode
 from app.repositories.file_repository import FileRepository
 from app.schemas.file import FILE_NAME_MAX_LENGTH, FileCreate, FileRead, FilesDelete
 from app.services.to_documents_conversion import FileToDocumentsConversionFactory

@@ -3,8 +3,8 @@ from uuid import UUID
 from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import StreamingResponse
 
+from app.core.errors import ErrorResponse, sse_error_event
 from app.dependencies import FileServiceDependency, SessionDependency
-from app.errors import ErrorResponse, sse_error_event
 from app.schemas.file import FileRead, FilesDelete
 
 router = APIRouter(

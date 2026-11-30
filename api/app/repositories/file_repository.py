@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.errors import ErrorCode, NotFoundError
+from app.core.errors import ErrorCode, NotFoundError
 from app.models.file import File as FileModel
 from app.schemas.file import FileCreate, FileRead, FilesDelete
 

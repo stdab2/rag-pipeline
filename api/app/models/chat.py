@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base
+from app.core.db import Base
 
 if TYPE_CHECKING:
     from app.models.message import Message

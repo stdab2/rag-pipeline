@@ -4,10 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import get_settings
-from app.db import engine
+from app.core.config import get_settings
+from app.core.db import engine
+from app.core.errors import register_error_handlers
 from app.dependencies import context
-from app.errors import register_error_handlers
 from app.routers import chat, file
 from app.seed import seed_data
 
