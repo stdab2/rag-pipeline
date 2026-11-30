@@ -6,7 +6,7 @@ from app.modules.chat.models import Role
 from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.schemas import MessageCreate, MessageRead
 from app.modules.files.service import FileService
-from app.services.ai_service import AIService
+from app.rag.generation import AIService
 
 
 class ChatService:

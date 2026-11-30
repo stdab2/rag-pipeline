@@ -18,7 +18,7 @@ from app.modules.files.schemas import (
     FileRead,
     FilesDelete,
 )
-from app.services.to_documents_conversion import FileToDocumentsConversionFactory
+from app.rag.ingestion.loaders import FileToDocumentsConversionFactory
 
 logger = logging.getLogger(__name__)
 

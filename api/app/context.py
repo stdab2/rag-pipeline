@@ -7,7 +7,7 @@ from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
 from app.modules.files.service import FileService
-from app.services.ai_service import AIService
+from app.rag.generation import AIService
 
 
 class Context:
