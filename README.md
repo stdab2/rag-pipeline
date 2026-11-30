@@ -58,12 +58,16 @@ This starts Postgres (with pgvector), runs the Alembic migrations, and starts th
 ```
 api/
   app/
-    models/        SQLAlchemy models (Chat, Message, File)
-    schemas/        Pydantic request/response schemas
-    repositories/    DB access
-    services/        business logic (file ingestion, chat, OpenAI calls)
-    routers/         FastAPI route handlers
-    context.py       app-wide dependency wiring (engine, vector store, services)
+    main.py          FastAPI app, lifespan, error handlers, routers
+    core/            settings, DB engine/session/Base, dependency wiring, errors
+    models/          model registry (imports every module's models for SQLAlchemy/Alembic)
+    modules/
+      files/         router, schemas, models, repository, service
+      chat/          same for chats and messages, plus the default chat seed
+    rag/
+      ingestion/     loaders (file -> documents) and pipeline (split, embed, store)
+      retrieval.py   similarity search and embedding deletion
+      generation.py  query rewriting and answer generation (OpenAI)
   alembic/           DB migrations
 
 web/
