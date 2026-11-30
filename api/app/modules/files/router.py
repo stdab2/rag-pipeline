@@ -5,7 +5,7 @@ from fastapi.responses import StreamingResponse
 
 from app.core.errors import ErrorResponse, sse_error_event
 from app.dependencies import FileServiceDependency, SessionDependency
-from app.schemas.file import FileRead, FilesDelete
+from app.modules.files.schemas import FileRead, FilesDelete
 
 router = APIRouter(
     prefix="/files",

@@ -4,8 +4,8 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ErrorCode, NotFoundError
-from app.models.file import File as FileModel
-from app.schemas.file import FileCreate, FileRead, FilesDelete
+from app.modules.files.models import File as FileModel
+from app.modules.files.schemas import FileCreate, FileRead, FilesDelete
 
 
 class FileRepository:

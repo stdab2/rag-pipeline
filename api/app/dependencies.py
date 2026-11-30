@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.context import create_context
 from app.core.db import get_session
+from app.modules.files.service import FileService
 from app.services.chat_service import ChatService
-from app.services.file_service import FileService
 
 context = create_context()
 

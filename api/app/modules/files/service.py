@@ -11,8 +11,13 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequestError, ErrorCode
-from app.repositories.file_repository import FileRepository
-from app.schemas.file import FILE_NAME_MAX_LENGTH, FileCreate, FileRead, FilesDelete
+from app.modules.files.repository import FileRepository
+from app.modules.files.schemas import (
+    FILE_NAME_MAX_LENGTH,
+    FileCreate,
+    FileRead,
+    FilesDelete,
+)
 from app.services.to_documents_conversion import FileToDocumentsConversionFactory
 
 logger = logging.getLogger(__name__)
