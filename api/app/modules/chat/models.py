@@ -1,20 +1,33 @@
 from datetime import datetime, timezone
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import List
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-
-if TYPE_CHECKING:
-    from app.models.chat import Chat
 
 
 class Role(Enum):
     ASSISTANT = "assistant"
     USER = "user"
+
+
+class Chat(Base):
+    __tablename__ = "chat"
+
+    id: Mapped[UUID] = mapped_column(default=uuid4, primary_key=True)
+    title: Mapped[str] = mapped_column(String(255))
+    messages: Mapped[List["Message"]] = relationship(back_populates="chat")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )
 
 
 class Message(Base):

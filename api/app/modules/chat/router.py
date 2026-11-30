@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from app.core.errors import ErrorResponse
 from app.dependencies import ChatServiceDependency, SessionDependency
-from app.schemas.message import MessageCreate, MessageRead
+from app.modules.chat.schemas import MessageCreate, MessageRead
 
 router = APIRouter(
     prefix="/chat",

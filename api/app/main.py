@@ -8,9 +8,9 @@ from app.core.config import get_settings
 from app.core.db import engine
 from app.core.errors import register_error_handlers
 from app.dependencies import context
+from app.modules.chat import router as chat_router
+from app.modules.chat.seed import seed_data
 from app.modules.files import router as files_router
-from app.routers import chat
-from app.seed import seed_data
 
 settings = get_settings()
 
@@ -53,7 +53,7 @@ app.add_middleware(
 )
 
 app.include_router(files_router.router)
-app.include_router(chat.router)
+app.include_router(chat_router.router)
 
 
 @app.get("/")

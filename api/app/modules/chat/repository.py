@@ -3,9 +3,17 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.message import Message as MessageModel
-from app.models.message import Role
-from app.schemas.message import MessageRead
+from app.core.errors import ErrorCode, NotFoundError
+from app.modules.chat.models import Chat as ChatModel
+from app.modules.chat.models import Message as MessageModel
+from app.modules.chat.models import Role
+from app.modules.chat.schemas import MessageRead
+
+
+class ChatRepository:
+    async def ensure_exists(self, session: AsyncSession, chat_id: UUID) -> None:
+        if await session.get(ChatModel, chat_id) is None:
+            raise NotFoundError(ErrorCode.CHAT_NOT_FOUND, "Chat not found")
 
 
 class MessageRepository:

@@ -2,7 +2,7 @@ import logging
 from uuid import UUID
 
 from app.core.db import AsyncSessionLocal
-from app.models import Chat as ChatModel
+from app.modules.chat.models import Chat as ChatModel
 
 logger = logging.getLogger(__name__)
 

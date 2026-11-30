@@ -3,12 +3,11 @@ from langchain_postgres import PGVector
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.core.config import Settings, get_settings
+from app.modules.chat.repository import ChatRepository, MessageRepository
+from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
 from app.modules.files.service import FileService
-from app.repositories.chat_repository import ChatRepository
-from app.repositories.message_repository import MessageRepository
 from app.services.ai_service import AIService
-from app.services.chat_service import ChatService
 
 
 class Context:
