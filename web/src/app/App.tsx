@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Layout } from '@/components/Layout'
+import { Layout } from '@/shared/components/layout/Layout'
 import { UploadPage } from '@/pages/UploadPage'
 import { FilesPage } from '@/pages/FilesPage'
 import { ChatPage } from '@/pages/ChatPage'

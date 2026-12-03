@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { Database, Upload, Files, MessageSquare } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
 
 const navItems = [
 	{ to: '/upload', icon: Upload, label: 'Upload' },

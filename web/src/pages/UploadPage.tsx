@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react'
 import type { DragEvent, ChangeEvent } from 'react'
 import { Upload, FileText, X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
-import { cn, formatBytes } from '@/lib/utils'
-import { ButtonPrimary } from '@/components/ButtonPrimary'
+import { cn } from '@/shared/lib/cn'
+import { formatBytes } from '@/shared/lib/format'
+import { ButtonPrimary } from '@/shared/components/ui/ButtonPrimary'
 
 interface UploadFile {
 	id: string

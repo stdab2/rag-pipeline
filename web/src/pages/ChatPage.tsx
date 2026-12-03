@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Send, FileText, CheckSquare, Square, Bot, User, Loader2, ChevronRight } from 'lucide-react'
-import { cn, formatDate } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
+import { formatDate } from '@/shared/lib/format'
 import type { File, ChatMessage } from '@/types'
 import ReactMarkdown from 'react-markdown'
 

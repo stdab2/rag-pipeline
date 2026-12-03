@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Trash2, FileText, Search, RefreshCw, Loader2, CheckCircle } from 'lucide-react'
-import { cn, formatBytes, formatDate, toDate } from '@/lib/utils'
+import { cn } from '@/shared/lib/cn'
+import { formatBytes, formatDate, toDate } from '@/shared/lib/format'
 import type { File } from '@/types'
-import { ButtonDanger } from '@/components/ButtonDanger'
-import { SortIcon } from '@/components/SortIcon'
+import { ButtonDanger } from '@/shared/components/ui/ButtonDanger'
+import { SortIcon } from '@/shared/components/ui/SortIcon'
 
 type SortKey = 'name' | 'size' | 'uploadedAt'
 
