@@ -1,4 +1,4 @@
-export interface File {
+export interface StoredFile {
 	id: string
 	name: string
 	file_path: string

@@ -7,7 +7,7 @@ export interface RequestOptions {
 	method?: HttpMethod
 	body?: unknown
 	headers?: HeadersInit
-	signal?: AbortSignal
+	signal?: AbortSignal | undefined
 }
 
 type MethodOptions = Omit<RequestOptions, 'method' | 'body'>

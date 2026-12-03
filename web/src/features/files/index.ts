@@ -1,0 +1,5 @@
+export type { StoredFile } from '@/features/files/types'
+export { filesQueryKey } from '@/features/files/api/files.api'
+export { useFiles } from '@/features/files/hooks/useFiles'
+export { useDeleteFiles } from '@/features/files/hooks/useDeleteFiles'
+export { useReindexFile } from '@/features/files/hooks/useReindexFile'

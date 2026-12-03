@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { Send, FileText, CheckSquare, Square, Bot, User, Loader2, ChevronRight } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatDate } from '@/shared/lib/format'
-import type { File } from '@/features/files/types'
+import type { StoredFile } from '@/features/files'
 import type { ChatMessage } from '@/features/chat/types'
 import ReactMarkdown from 'react-markdown'
 
@@ -54,7 +54,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
 }
 
 export function ChatPage() {
-	const [files, setFiles] = useState<File[]>([])
+	const [files, setFiles] = useState<StoredFile[]>([])
 	const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set())
 	const [messages, setMessages] = useState<ChatMessage[]>([])
 	const [input, setInput] = useState('')
@@ -72,7 +72,7 @@ export function ChatPage() {
 				if (!response.ok) {
 					throw new Error(`Error fetching files: ${response.statusText}`)
 				}
-				const data: File[] = await response.json()
+				const data: StoredFile[] = await response.json()
 				setFiles(data)
 				setSelectedFiles(new Set(data.slice(0, 1).map((f) => f.id)))
 			} catch (error) {

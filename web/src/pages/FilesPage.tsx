@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { Trash2, FileText, Search, RefreshCw, Loader2, CheckCircle } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatBytes, formatDate, toDate } from '@/shared/lib/format'
-import type { File } from '@/features/files/types'
+import type { StoredFile } from '@/features/files'
 import { ButtonDanger } from '@/shared/components/ui/ButtonDanger'
 import { SortIcon } from '@/shared/components/ui/SortIcon'
 
 type SortKey = 'name' | 'size' | 'uploadedAt'
 
-function sortFiles(files: File[], key: SortKey, asc: boolean) {
+function sortFiles(files: StoredFile[], key: SortKey, asc: boolean) {
 	return [...files].sort((a, b) => {
 		let cmp = 0
 		if (key === 'name') cmp = a.name.localeCompare(b.name)
@@ -20,7 +20,7 @@ function sortFiles(files: File[], key: SortKey, asc: boolean) {
 }
 
 export function FilesPage() {
-	const [files, setFiles] = useState<File[]>([])
+	const [files, setFiles] = useState<StoredFile[]>([])
 	const [selected, setSelected] = useState<Set<string>>(new Set())
 	const [search, setSearch] = useState<string>('')
 	const [sortKey, setSortKey] = useState<SortKey>('uploadedAt')
@@ -38,7 +38,7 @@ export function FilesPage() {
 				if (!response.ok) {
 					throw new Error(`Error fetching files: ${response.statusText}`)
 				}
-				const data: File[] = await response.json()
+				const data: StoredFile[] = await response.json()
 				setFiles(data)
 			} catch (error) {
 				console.error('Failed to fetch files:', error)
