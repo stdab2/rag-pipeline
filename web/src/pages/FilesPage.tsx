@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Trash2, FileText, Search, RefreshCw, Loader2, CheckCircle } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatBytes, formatDate, toDate } from '@/shared/lib/format'
-import type { File } from '@/types'
+import type { File } from '@/features/files/types'
 import { ButtonDanger } from '@/shared/components/ui/ButtonDanger'
 import { SortIcon } from '@/shared/components/ui/SortIcon'
 

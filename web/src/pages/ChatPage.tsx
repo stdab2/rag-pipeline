@@ -3,7 +3,8 @@ import type { KeyboardEvent } from 'react'
 import { Send, FileText, CheckSquare, Square, Bot, User, Loader2, ChevronRight } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatDate } from '@/shared/lib/format'
-import type { File, ChatMessage } from '@/types'
+import type { File } from '@/features/files/types'
+import type { ChatMessage } from '@/features/chat/types'
 import ReactMarkdown from 'react-markdown'
 
 // ── Mock data ────────────────────────────────────────────────────────────────
