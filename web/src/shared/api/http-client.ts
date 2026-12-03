@@ -70,6 +70,87 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 	return parseJson<T>(response)
 }
 
+export interface StreamEvent<T> {
+	event: string
+	data: T
+}
+
+function parseEventBlock(block: string): { event: string; data: string } | null {
+	let event = 'message'
+	const dataLines: string[] = []
+
+	for (const line of block.split(/\r?\n/)) {
+		if (line === '' || line.startsWith(':')) continue
+		const separator = line.indexOf(':')
+		const field = separator === -1 ? line : line.slice(0, separator)
+		const rawValue = separator === -1 ? '' : line.slice(separator + 1)
+		const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue
+
+		if (field === 'event') event = value
+		else if (field === 'data') dataLines.push(value)
+	}
+
+	if (dataLines.length === 0) return null
+	return { event, data: dataLines.join('\n') }
+}
+
+function toStreamEvent<T>(block: string, status: number): StreamEvent<T> | null {
+	const parsed = parseEventBlock(block)
+	if (!parsed) return null
+
+	let data: unknown
+	try {
+		data = JSON.parse(parsed.data)
+	} catch {
+		throw new ApiError(status, { code: 'UNKNOWN_ERROR', message: 'Invalid stream event' })
+	}
+
+	if (parsed.event === 'error') {
+		throw new ApiError(
+			status,
+			parseErrorEnvelope(data) ?? { code: 'UNKNOWN_ERROR', message: 'Stream failed' }
+		)
+	}
+
+	return { event: parsed.event, data: data as T }
+}
+
+export async function stream<T>(
+	path: string,
+	options: RequestOptions,
+	onEvent: (event: StreamEvent<T>) => void
+): Promise<void> {
+	const response = await send(path, options)
+	if (!response.body) {
+		throw new ApiError(response.status, { code: 'UNKNOWN_ERROR', message: 'Empty stream' })
+	}
+
+	const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+	let buffer = ''
+
+	try {
+		for (;;) {
+			const { done, value } = await reader.read()
+			if (done) break
+
+			buffer += value
+			const blocks = buffer.split(/\r?\n\r?\n/)
+			buffer = blocks.pop() ?? ''
+
+			for (const block of blocks) {
+				const event = toStreamEvent<T>(block, response.status)
+				if (event) onEvent(event)
+			}
+		}
+
+		const event = toStreamEvent<T>(buffer, response.status)
+		if (event) onEvent(event)
+	} catch (error) {
+		await reader.cancel().catch(() => undefined)
+		throw error
+	}
+}
+
 export const http = {
 	get: <T>(path: string, options: MethodOptions = {}) =>
 		request<T>(path, { ...options, method: 'GET' }),
@@ -81,4 +162,5 @@ export const http = {
 		request<T>(path, { ...options, method: 'PATCH', body }),
 	delete: <T>(path: string, body?: unknown, options: MethodOptions = {}) =>
 		request<T>(path, { ...options, method: 'DELETE', body }),
+	stream,
 }
