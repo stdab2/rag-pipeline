@@ -5,6 +5,7 @@ interface ButtonDangerProps {
 	buttonText?: string
 	icon?: React.ReactNode
 	className?: string
+	disabled?: boolean
 }
 
 const awsStyleButtonDanger =
@@ -13,9 +14,23 @@ const awsStyleButtonDanger =
                                 hover:bg-status-error-bg\
                                 transition-colors duration-100 cursor-pointer select-none'
 
-export function ButtonDanger({ onClick, buttonText, icon, className }: ButtonDangerProps) {
+export function ButtonDanger({
+	onClick,
+	buttonText,
+	icon,
+	className,
+	disabled = false,
+}: ButtonDangerProps) {
 	return (
-		<button className={cn(awsStyleButtonDanger, className)} onClick={onClick}>
+		<button
+			className={cn(
+				awsStyleButtonDanger,
+				'disabled:opacity-50 disabled:cursor-not-allowed',
+				className
+			)}
+			onClick={onClick}
+			disabled={disabled}
+		>
 			{icon}
 			{buttonText}
 		</button>
