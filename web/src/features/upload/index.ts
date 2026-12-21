@@ -1,4 +1,6 @@
 export type { UploadItem, RejectedFile } from '@/features/upload/types'
-export { ACCEPTED_EXTENSIONS, MAX_FILE_SIZE_MB } from '@/features/upload/constants'
-export { uploadErrorMessages } from '@/features/upload/errors'
 export { useUploadQueue } from '@/features/upload/hooks/useUploadQueue'
+export { DropZone } from '@/features/upload/components/DropZone'
+export { RejectedFiles } from '@/features/upload/components/RejectedFiles'
+export { UploadQueue } from '@/features/upload/components/UploadQueue'
+export { SupportedFormats } from '@/features/upload/components/SupportedFormats'
