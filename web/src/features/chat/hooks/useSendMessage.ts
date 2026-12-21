@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { chatApi, messagesQueryKey } from '@/features/chat/api/chat.api'
+import { createId } from '@/shared/lib/create-id'
 import type { ChatMessage, SendMessageInput } from '@/features/chat/types'
-
-function createTemporaryId() {
-	return `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`
-}
 
 export function useSendMessage(chatId: string) {
 	const queryClient = useQueryClient()
@@ -20,7 +17,7 @@ export function useSendMessage(chatId: string) {
 		onMutate: async ({ content }) => {
 			await queryClient.cancelQueries({ queryKey })
 			const optimisticMessage: ChatMessage = {
-				id: createTemporaryId(),
+				id: createId('temp'),
 				role: 'user',
 				content,
 				created_at: new Date().toISOString(),
