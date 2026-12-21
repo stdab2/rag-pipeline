@@ -4,3 +4,13 @@ export interface ChatMessage {
 	content: string
 	created_at: string
 }
+
+export interface SendMessageInput {
+	content: string
+	fileIds: string[]
+}
+
+export interface SendMessageResponse {
+	user_message: ChatMessage
+	ai_response: ChatMessage
+}
