@@ -39,3 +39,44 @@ jobs:
 
       - name: Lint
         run: uv run --no-sync ruff check .
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ci_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAG_PIPELINE_POSTGRES_DB_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/ci_db
+      RAG_PIPELINE_CLIENT_URL: http://localhost:5173
+      RAG_PIPELINE_OPENAI_API_KEY: dummy
+      RAG_PIPELINE_EMBEDDING_MODEL: text-embedding-3-small
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          cache-suffix: migrations
+
+      - name: Install dependencies
+        run: uv sync --locked --no-dev
+
+      - name: Apply migrations
+        run: uv run --no-sync alembic upgrade head
+
+      - name: Check models match migrations
+        run: uv run --no-sync alembic check
