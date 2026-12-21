@@ -1,86 +1,90 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, 'monospace';
+	--font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'monospace';
 
-    --color-aws-nav: #232f3e;
-    --color-aws-nav-hover: #31465c;
-    --color-aws-blue: #0073bb;
-    --color-aws-blue-hover: #005ea0;
-    --color-aws-blue-light: #e8f4fb;
-    --color-aws-orange: #ff9900;
-    --color-aws-bg: #f2f3f3;
-    --color-aws-border: #d5dbdb;
-    --color-aws-border-dark: #aab7b8;
-    --color-aws-text: #16191f;
-    --color-aws-muted: #545b64;
-    --color-aws-panel: #ffffff;
+	--color-aws-nav: #232f3e;
+	--color-aws-nav-hover: #31465c;
+	--color-aws-blue: #0073bb;
+	--color-aws-blue-hover: #005ea0;
+	--color-aws-blue-light: #e8f4fb;
+	--color-aws-orange: #ff9900;
+	--color-aws-bg: #f2f3f3;
+	--color-aws-border: #d5dbdb;
+	--color-aws-border-dark: #aab7b8;
+	--color-aws-text: #16191f;
+	--color-aws-muted: #545b64;
+	--color-aws-panel: #ffffff;
 
-    --color-status-indexed: #28a745;
-    --color-status-indexed-bg: #d4edda;
-    --color-status-processing: #ffc107;
-    --color-status-processing-bg: #fff3cd;
-    --color-status-error: #dc3545;
-    --color-status-error-bg: #f8d7da;
-    --color-status-pending: #17a2b8;
-    --color-status-pending-bg: #d1ecf1;
+	--color-status-indexed: #28a745;
+	--color-status-indexed-bg: #d4edda;
+	--color-status-processing: #ffc107;
+	--color-status-processing-bg: #fff3cd;
+	--color-status-error: #dc3545;
+	--color-status-error-bg: #f8d7da;
+	--color-status-pending: #17a2b8;
+	--color-status-pending-bg: #d1ecf1;
 
-    --shadow-panel: 0 1px 1px 0 rgba(0,0,0,.10), 0 0 0 1px #d5dbdb;
-    --shadow-panel-raised: 0 2px 6px 0 rgba(0,0,0,.12), 0 0 0 1px #d5dbdb;
+	--shadow-panel: 0 1px 1px 0 rgba(0, 0, 0, 0.1), 0 0 0 1px #d5dbdb;
+	--shadow-panel-raised: 0 2px 6px 0 rgba(0, 0, 0, 0.12), 0 0 0 1px #d5dbdb;
 }
 
 @layer base {
-    *, *::before, *::after { box-sizing: border-box; }
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 
-    body {
-        margin: 0;
-        background-color: var(--color-aws-bg);
-        font-family: var(--font-sans);
-        color: var(--color-aws-text);
-        -webkit-font-smoothing: antialiased;
-    }
+	body {
+		margin: 0;
+		background-color: var(--color-aws-bg);
+		font-family: var(--font-sans);
+		color: var(--color-aws-text);
+		-webkit-font-smoothing: antialiased;
+	}
 
-    #root {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
+	#root {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
 }
 
 @layer components {
-  .aws-btn-primary {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
+	.aws-btn-primary {
+		@apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
            bg-aws-blue text-white border border-aws-blue rounded
            hover:bg-aws-blue-hover active:bg-aws-blue-hover
            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aws-blue
            transition-colors duration-100 cursor-pointer select-none;
-  }
+	}
 
-  .aws-btn-secondary {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
+	.aws-btn-secondary {
+		@apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
            bg-white text-aws-text border border-aws-border rounded
            hover:bg-aws-bg active:bg-aws-bg
            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aws-blue
            transition-colors duration-100 cursor-pointer select-none;
-  }
+	}
 
-  .aws-btn-danger {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
+	.aws-btn-danger {
+		@apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
            bg-white text-status-error border border-status-error rounded
            hover:bg-status-error-bg
            transition-colors duration-100 cursor-pointer select-none;
-  }
+	}
 
-  .aws-panel {
-    @apply bg-aws-panel rounded border border-aws-border shadow-panel;
-  }
+	.aws-panel {
+		@apply bg-aws-panel rounded border border-aws-border shadow-panel;
+	}
 
-  .aws-label {
-    @apply text-xs font-medium text-aws-muted uppercase tracking-wide;
-  }
+	.aws-label {
+		@apply text-xs font-medium text-aws-muted uppercase tracking-wide;
+	}
 
-  .status-badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium;
-  }
+	.status-badge {
+		@apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium;
+	}
 }

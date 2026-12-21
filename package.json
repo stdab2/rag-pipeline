@@ -27,12 +27,13 @@
   },
   "lint-staged": {
     "web/src/**/*.{ts,tsx}": [
-      "prettier --write",
-      "eslint --fix -c web/eslint.config.js"
+      "web/node_modules/.bin/prettier --write",
+      "web/node_modules/.bin/eslint --fix -c web/eslint.config.js"
     ],
-    "api/app/**/*.py": [
-      "uv run --directory api ruff format",
-      "uv run --directory api ruff check --fix"
+    "web/src/**/*.css": "web/node_modules/.bin/prettier --write",
+    "api/{app,alembic}/**/*.py": [
+      "uv run --directory api ruff format --force-exclude",
+      "uv run --directory api ruff check --fix --force-exclude"
     ]
   }
 }
