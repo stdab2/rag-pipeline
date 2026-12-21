@@ -1,10 +1,10 @@
-FROM node:20-alpine AS dev
+FROM node:26.15.1-alpine AS dev
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 
 COPY . .
 
