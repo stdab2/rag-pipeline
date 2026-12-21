@@ -1,4 +1,8 @@
 export type { ChatMessage } from '@/features/chat/types'
+export { CHAT_ID } from '@/features/chat/constants'
 export { useMessages } from '@/features/chat/hooks/useMessages'
 export { useSendMessage } from '@/features/chat/hooks/useSendMessage'
 export { useFileSelection } from '@/features/chat/hooks/useFileSelection'
+export { ContextFilesSidebar } from '@/features/chat/components/ContextFilesSidebar'
+export { MessageList } from '@/features/chat/components/MessageList'
+export { ChatInput } from '@/features/chat/components/ChatInput'
