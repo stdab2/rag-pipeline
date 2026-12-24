@@ -4,21 +4,48 @@ import { ErrorMessage } from '@/shared/components/ui/ErrorMessage'
 import { Loading } from '@/shared/components/ui/Loading'
 import { useFiles } from '@/features/files'
 import {
-	CHAT_ID,
 	ChatInput,
 	ContextFilesSidebar,
+	isChatNotFound,
 	MessageList,
+	StartChat,
+	useChatId,
 	useFileSelection,
 	useMessages,
 	useSendMessage,
 } from '@/features/chat'
 
 export function ChatPage() {
+	const { chatId, startChat, isStarting, startError } = useChatId()
+
+	if (!chatId) {
+		return <StartChat onStart={startChat} isStarting={isStarting} error={startError} />
+	}
+
+	return (
+		<ChatConversation
+			key={chatId}
+			chatId={chatId}
+			onStartChat={startChat}
+			isStarting={isStarting}
+			startError={startError}
+		/>
+	)
+}
+
+interface ChatConversationProps {
+	chatId: string
+	onStartChat: () => void
+	isStarting: boolean
+	startError: unknown
+}
+
+function ChatConversation({ chatId, onStartChat, isStarting, startError }: ChatConversationProps) {
 	const filesQuery = useFiles()
 	const files = filesQuery.data ?? []
 	const { selected, selectedFiles, toggle } = useFileSelection(files)
-	const messagesQuery = useMessages(CHAT_ID)
-	const sendMessage = useSendMessage(CHAT_ID)
+	const messagesQuery = useMessages(chatId)
+	const sendMessage = useSendMessage(chatId)
 	const [input, setInput] = useState('')
 
 	const hasContext = selected.size > 0
@@ -31,6 +58,17 @@ export function ChatPage() {
 		sendMessage.mutate(
 			{ content, fileIds: [...selected] },
 			{ onError: () => setInput(content) }
+		)
+	}
+
+	if (isChatNotFound(messagesQuery.error) || isChatNotFound(sendMessage.error)) {
+		return (
+			<StartChat
+				onStart={onStartChat}
+				isStarting={isStarting}
+				error={startError}
+				notice="Your previous conversation no longer exists."
+			/>
 		)
 	}
 
