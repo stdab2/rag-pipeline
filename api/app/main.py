@@ -44,13 +44,14 @@ app = FastAPI(lifespan=lifespan)
 
 register_error_handlers(app)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.CLIENT_URL],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if settings.CLIENT_URL:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.CLIENT_URL],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(files_router.router)

@@ -30,14 +30,11 @@ cd rag-pipeline
 Create `api/.env`:
 
 ```env
-CLIENT_URL=http://localhost:5173
-DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/pg_db
+RAG_PIPELINE_CLIENT_URL=http://localhost:5173
 RAG_PIPELINE_POSTGRES_DB_URL=postgresql+asyncpg://postgres:postgres@db:5432/pg_db
 RAG_PIPELINE_OPENAI_API_KEY=sk-...
 RAG_PIPELINE_EMBEDDING_MODEL=text-embedding-3-small
 ```
-
-`DATABASE_URL` is read by Alembic when running migrations, `RAG_PIPELINE_POSTGRES_DB_URL` is what the app itself connects with — they should point at the same database.
 
 Create `web/.env`:
 
