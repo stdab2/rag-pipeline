@@ -42,7 +42,7 @@ RAG_PIPELINE_EMBEDDING_MODEL=text-embedding-3-small
 Create `web/.env`:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8000
+VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
 Then:
@@ -80,9 +80,9 @@ web/
 
 | Method | Route                        | Description                                        |
 |--------|-------------------------------|-----------------------------------------------------|
-| POST   | `/files/uploadfile`           | Upload a file, chunk + embed it (SSE progress)       |
-| GET    | `/files`                      | List uploaded files                                  |
-| DELETE | `/files`                      | Delete files (DB row, embeddings, and the file on disk) |
-| POST   | `/files/{file_id}/reindex`    | Re-chunk and re-embed a file that's already on disk  |
-| POST   | `/chat/message`               | Send a message, get an AI answer back               |
-| GET    | `/chat/{chat_id}/messages`    | Get a chat's message history                        |
+| POST   | `/api/files/uploadfile`       | Upload a file, chunk + embed it (SSE progress)       |
+| GET    | `/api/files`                  | List uploaded files                                  |
+| DELETE | `/api/files`                  | Delete files (DB row, embeddings, and the file on disk) |
+| POST   | `/api/files/{file_id}/reindex` | Re-chunk and re-embed a file that's already on disk  |
+| POST   | `/api/chat/message`           | Send a message, get an AI answer back               |
+| GET    | `/api/chat/{chat_id}/messages` | Get a chat's message history                        |

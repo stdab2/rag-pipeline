@@ -1,7 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
@@ -52,8 +52,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(files_router.router)
-app.include_router(chat_router.router)
+api_router = APIRouter(prefix="/api")
+api_router.include_router(files_router.router)
+api_router.include_router(chat_router.router)
+
+app.include_router(api_router)
 
 
 @app.get("/")
