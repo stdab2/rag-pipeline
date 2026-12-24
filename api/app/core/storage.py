@@ -1,11 +1,15 @@
+import asyncio
 import logging
+import os
+import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import AsyncGenerator
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
 from pathlib import Path
 
 import aiofiles
 import aiofiles.os
+import boto3
 
 logger = logging.getLogger(__name__)
 
@@ -41,3 +45,33 @@ class LocalFileStorage(FileStorage):
     @asynccontextmanager
     async def local_copy(self, location: str) -> AsyncGenerator[str]:
         yield location
+
+
+class S3FileStorage(FileStorage):
+    def __init__(self, bucket: str):
+        self.bucket = bucket
+        self.client = boto3.client("s3")
+
+    async def save(self, key: str, content: bytes) -> str:
+        await asyncio.to_thread(
+            self.client.put_object, Bucket=self.bucket, Key=key, Body=content
+        )
+        return key
+
+    async def delete(self, location: str) -> None:
+        await asyncio.to_thread(
+            self.client.delete_object, Bucket=self.bucket, Key=location
+        )
+
+    @asynccontextmanager
+    async def local_copy(self, location: str) -> AsyncGenerator[str]:
+        fd, path = tempfile.mkstemp(suffix=Path(location).suffix)
+        os.close(fd)
+        try:
+            await asyncio.to_thread(
+                self.client.download_file, self.bucket, location, path
+            )
+            yield path
+        finally:
+            with suppress(FileNotFoundError):
+                os.remove(path)

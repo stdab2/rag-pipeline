@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import engine, get_session
-from app.core.storage import FileStorage, LocalFileStorage
+from app.core.storage import FileStorage, LocalFileStorage, S3FileStorage
 from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
@@ -61,6 +61,9 @@ def get_ai_service() -> AIService:
 
 @lru_cache
 def get_file_storage() -> FileStorage:
+    settings = get_settings()
+    if settings.S3_BUCKET:
+        return S3FileStorage(settings.S3_BUCKET)
     return LocalFileStorage(Path("uploads"))
 
 

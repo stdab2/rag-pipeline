@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP: int = 200
     VECTOR_STORE_COLLECTION_NAME: str = "file_embeddings"
     DEBUG: bool = False
+    S3_BUCKET: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
