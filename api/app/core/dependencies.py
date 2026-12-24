@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends
@@ -9,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import engine, get_session
+from app.core.storage import FileStorage, LocalFileStorage
 from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
@@ -58,8 +60,15 @@ def get_ai_service() -> AIService:
 
 
 @lru_cache
+def get_file_storage() -> FileStorage:
+    return LocalFileStorage(Path("uploads"))
+
+
+@lru_cache
 def get_file_service() -> FileService:
-    return FileService(FileRepository(), get_ingestion_pipeline(), get_retriever())
+    return FileService(
+        FileRepository(), get_ingestion_pipeline(), get_retriever(), get_file_storage()
+    )
 
 
 @lru_cache

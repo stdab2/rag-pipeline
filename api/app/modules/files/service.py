@@ -2,12 +2,11 @@ import logging
 from pathlib import Path
 from uuid import UUID, uuid4
 
-import aiofiles
-import aiofiles.os
 from fastapi import UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import BadRequestError, ErrorCode, PayloadTooLargeError
+from app.core.storage import FileStorage
 from app.modules.files.repository import FileRepository
 from app.modules.files.schemas import (
     FILE_NAME_MAX_LENGTH,
@@ -21,7 +20,6 @@ from app.rag.retrieval import Retriever
 
 logger = logging.getLogger(__name__)
 
-UPLOAD_DIR = Path("uploads")
 MAX_EXTENSION_LENGTH = 10
 MAX_FILE_SIZE_MB = 4
 MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024
@@ -33,10 +31,12 @@ class FileService:
         file_repository: FileRepository,
         ingestion_pipeline: IngestionPipeline,
         retriever: Retriever,
+        storage: FileStorage,
     ):
         self.file_repository = file_repository
         self.ingestion_pipeline = ingestion_pipeline
         self.retriever = retriever
+        self.storage = storage
 
     def validate_upload(self, uploaded_file: UploadFile) -> str:
         name = Path(uploaded_file.filename or "").name.strip()
@@ -64,12 +64,8 @@ class FileService:
         extension = Path(name).suffix.lower()
         if len(extension) > MAX_EXTENSION_LENGTH:
             extension = ""
-        UPLOAD_DIR.mkdir(exist_ok=True)
-        file_path = UPLOAD_DIR / f"{uuid4().hex}{extension}"
-
         content = await uploaded_file.read()
-        async with aiofiles.open(file_path, "wb") as buffer:
-            await buffer.write(content)
+        file_path = await self.storage.save(f"{uuid4().hex}{extension}", content)
 
         file_info = FileCreate(
             name=name,
@@ -77,13 +73,11 @@ class FileService:
             size=len(content),
         )
         try:
-            file = await self.file_repository.save_file(
-                session, file_info, str(file_path)
-            )
+            file = await self.file_repository.save_file(session, file_info, file_path)
             await session.commit()
         except Exception:
             await session.rollback()
-            await self._remove_from_disk(file_path)
+            await self.storage.delete(file_path)
             raise
         return file
 
@@ -96,16 +90,17 @@ class FileService:
             raise
 
     async def _ingest(self, file: FileRead) -> None:
-        await self.ingestion_pipeline.ingest(
-            file.file_path,
-            file.content_type,
-            metadata={
-                "file_name": file.name,
-                "file_id": str(file.id),
-                "content_type": file.content_type,
-                "size": file.size,
-            },
-        )
+        async with self.storage.local_copy(file.file_path) as local_path:
+            await self.ingestion_pipeline.ingest(
+                local_path,
+                file.content_type,
+                metadata={
+                    "file_name": file.name,
+                    "file_id": str(file.id),
+                    "content_type": file.content_type,
+                    "size": file.size,
+                },
+            )
 
     async def get_files(self, session: AsyncSession) -> list[FileRead]:
         return await self.file_repository.get_all_files(session)
@@ -121,17 +116,10 @@ class FileService:
             raise
 
         for file in files:
-            await self._remove_from_disk(Path(file.file_path))
+            await self.storage.delete(file.file_path)
 
     async def reindex_file(self, session: AsyncSession, file_id: UUID):
         file = await self.file_repository.get_file(session, file_id)
         await self.retriever.delete_by_file_ids(session, [file_id])
         await session.commit()
         await self._ingest(file)
-
-    @staticmethod
-    async def _remove_from_disk(file_path: Path) -> None:
-        try:
-            await aiofiles.os.remove(file_path)
-        except FileNotFoundError:
-            logger.warning("File %s was already missing from disk", file_path)
