@@ -7,7 +7,7 @@ import aiofiles.os
 from fastapi import UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import BadRequestError, ErrorCode
+from app.core.errors import BadRequestError, ErrorCode, PayloadTooLargeError
 from app.modules.files.repository import FileRepository
 from app.modules.files.schemas import (
     FILE_NAME_MAX_LENGTH,
@@ -23,6 +23,8 @@ logger = logging.getLogger(__name__)
 
 UPLOAD_DIR = Path("uploads")
 MAX_EXTENSION_LENGTH = 10
+MAX_FILE_SIZE_MB = 4
+MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024
 
 
 class FileService:
@@ -47,6 +49,11 @@ class FileService:
             )
         if not uploaded_file.size:
             raise BadRequestError(ErrorCode.VALIDATION_ERROR, "File is empty")
+        if uploaded_file.size > MAX_FILE_SIZE:
+            raise PayloadTooLargeError(
+                ErrorCode.FILE_TOO_LARGE,
+                f"File is larger than {MAX_FILE_SIZE_MB} MB",
+            )
         FileToDocumentsConversionFactory.get_converter(uploaded_file.content_type)
         return name
 

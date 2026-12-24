@@ -7,6 +7,7 @@ export type BackendErrorCode =
 	| 'FILE_NOT_FOUND'
 	| 'UNSUPPORTED_FILE_TYPE'
 	| 'INVALID_FILE_NAME'
+	| 'FILE_TOO_LARGE'
 	| 'CHAT_NOT_FOUND'
 	| 'AI_PROVIDER_ERROR'
 
