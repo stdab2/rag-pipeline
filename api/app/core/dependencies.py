@@ -8,7 +8,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.db import get_session
+from app.core.db import engine, get_session
 from app.modules.chat.repository import ChatRepository, MessageRepository
 from app.modules.chat.service import ChatService
 from app.modules.files.repository import FileRepository
@@ -26,7 +26,7 @@ def get_vector_store() -> PGVector:
         openai_api_key=settings.OPENAI_API_KEY,
     )
     return PGVector(
-        connection=settings.POSTGRES_DB_URL,
+        connection=engine,
         collection_name=settings.VECTOR_STORE_COLLECTION_NAME,
         embeddings=embeddings,
         async_mode=True,
