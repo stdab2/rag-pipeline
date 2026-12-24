@@ -60,7 +60,7 @@ api/
     models/          model registry (imports every module's models for SQLAlchemy/Alembic)
     modules/
       files/         router, schemas, models, repository, service
-      chat/          same for chats and messages, plus the default chat seed
+      chat/          same for chats and messages
     rag/
       ingestion/     loaders (file -> documents) and pipeline (split, embed, store)
       retrieval.py   similarity search and embedding deletion
