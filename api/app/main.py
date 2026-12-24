@@ -56,6 +56,12 @@ api_router = APIRouter(prefix="/api")
 api_router.include_router(files_router.router)
 api_router.include_router(chat_router.router)
 
+
+@api_router.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 app.include_router(api_router)
 
 
