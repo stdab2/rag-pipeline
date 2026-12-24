@@ -7,10 +7,16 @@ from app.core.errors import ErrorCode, NotFoundError
 from app.modules.chat.models import Chat as ChatModel
 from app.modules.chat.models import Message as MessageModel
 from app.modules.chat.models import Role
-from app.modules.chat.schemas import MessageRead
+from app.modules.chat.schemas import ChatRead, MessageRead
 
 
 class ChatRepository:
+    async def create_chat(self, session: AsyncSession, title: str) -> ChatRead:
+        db_chat = ChatModel(title=title)
+        session.add(db_chat)
+        await session.flush()
+        return ChatRead.model_validate(db_chat)
+
     async def ensure_exists(self, session: AsyncSession, chat_id: UUID) -> None:
         if await session.get(ChatModel, chat_id) is None:
             raise NotFoundError(ErrorCode.CHAT_NOT_FOUND, "Chat not found")

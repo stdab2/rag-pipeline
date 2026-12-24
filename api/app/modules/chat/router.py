@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from app.core.dependencies import ChatServiceDependency, SessionDependency
 from app.core.errors import ErrorResponse
-from app.modules.chat.schemas import MessageCreate, MessageRead
+from app.modules.chat.schemas import ChatRead, MessageCreate, MessageRead
 
 router = APIRouter(
     prefix="/chat",
@@ -15,6 +15,14 @@ router = APIRouter(
         500: {"model": ErrorResponse},
     },
 )
+
+
+@router.post("", status_code=201)
+async def create_chat(
+    session: SessionDependency, chat_service: ChatServiceDependency
+) -> ChatRead:
+    chat = await chat_service.create_chat(session)
+    return chat
 
 
 @router.post("/message", responses={502: {"model": ErrorResponse}})
