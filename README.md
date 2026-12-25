@@ -27,20 +27,14 @@ git clone https://github.com/stdab2/rag-pipeline.git
 cd rag-pipeline
 ```
 
-Create `api/.env`:
+Copy the example env files, then put your OpenAI key in `api/.env`:
 
-```env
-RAG_PIPELINE_CLIENT_URL=http://localhost:5173
-RAG_PIPELINE_POSTGRES_DB_URL=postgresql+asyncpg://postgres:postgres@db:5432/pg_db
-RAG_PIPELINE_OPENAI_API_KEY=sk-...
-RAG_PIPELINE_EMBEDDING_MODEL=text-embedding-3-small
+```bash
+cp api/.env.example api/.env
+cp web/.env.example web/.env
 ```
 
-Create `web/.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000/api
-```
+See [Configuration](#configuration) for what each variable does.
 
 Then:
 
@@ -49,6 +43,35 @@ docker compose up --build
 ```
 
 This starts Postgres (with pgvector), runs the Alembic migrations, and starts the API on `:8000` and the web app on `:5173`.
+
+## Configuration
+
+### API
+
+Read from the environment or from `api/.env`. Every name takes the `RAG_PIPELINE_` prefix. Alembic reads the same settings, so migrations need the required ones too.
+
+| Variable | Required | Default | Role |
+|---|---|---|---|
+| `RAG_PIPELINE_POSTGRES_DB_URL` | yes | — | Postgres URL for the app and Alembic, in the `postgresql+asyncpg://user:pass@host/db` form. For Neon, append `?ssl=require` and drop `sslmode` and `channel_binding`. |
+| `RAG_PIPELINE_OPENAI_API_KEY` | yes | — | OpenAI key, used for embeddings and chat. |
+| `RAG_PIPELINE_EMBEDDING_MODEL` | yes | — | OpenAI embedding model, e.g. `text-embedding-3-small`. |
+| `RAG_PIPELINE_CLIENT_URL` | no | none | Origin allowed by CORS, e.g. `http://localhost:5173`. Leave unset when the web app and the API share a domain. |
+| `RAG_PIPELINE_S3_BUCKET` | no | none | Bucket for uploaded files. When unset, files go to `api/uploads/`. |
+| `RAG_PIPELINE_CHAT_MODEL` | no | `gpt-4o` | OpenAI chat model. |
+| `RAG_PIPELINE_CHUNK_SIZE` | no | `1000` | Chunk size, in characters. |
+| `RAG_PIPELINE_CHUNK_OVERLAP` | no | `200` | Overlap between chunks, in characters. |
+| `RAG_PIPELINE_VECTOR_STORE_COLLECTION_NAME` | no | `file_embeddings` | pgvector collection name. |
+| `RAG_PIPELINE_DEBUG` | no | `false` | Debug logs and SQL echo. |
+
+With `RAG_PIPELINE_S3_BUCKET` set, boto3 finds AWS credentials and region on its own: your AWS profile locally, the function's role on Lambda.
+
+### Web
+
+Read by Vite at build time, from the environment or `web/.env`.
+
+| Variable | Required | Role |
+|---|---|---|
+| `VITE_API_BASE_URL` | yes | Base URL of the API, `/api` included: `http://localhost:8000/api` locally, `/api` when the web app and the API share a domain. |
 
 ## Project structure
 
@@ -81,5 +104,6 @@ web/
 | GET    | `/api/files`                  | List uploaded files                                  |
 | DELETE | `/api/files`                  | Delete files (DB row, embeddings, and the file on disk) |
 | POST   | `/api/files/{file_id}/reindex` | Re-chunk and re-embed a file that's already on disk  |
+| POST   | `/api/chat`                   | Create a chat                                       |
 | POST   | `/api/chat/message`           | Send a message, get an AI answer back               |
 | GET    | `/api/chat/{chat_id}/messages` | Get a chat's message history                        |
