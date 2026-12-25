@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     POSTGRES_DB_URL: str
-    CLIENT_URL: str
+    CLIENT_URL: str | None = None
     OPENAI_API_KEY: str
     EMBEDDING_MODEL: str
     CHAT_MODEL: str = "gpt-4o"
@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP: int = 200
     VECTOR_STORE_COLLECTION_NAME: str = "file_embeddings"
     DEBUG: bool = False
+    S3_BUCKET: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

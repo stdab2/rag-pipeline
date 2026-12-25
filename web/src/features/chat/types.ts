@@ -1,3 +1,8 @@
+export interface Chat {
+	id: string
+	title: string
+}
+
 export interface ChatMessage {
 	id: string
 	role: 'user' | 'assistant'

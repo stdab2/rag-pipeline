@@ -17,7 +17,7 @@ services:
       dockerfile: Dockerfile # building custom image from Dockerfile
     container_name: backend
     command: >
-      bash -c "uv run alembic upgrade head && uv run fastapi dev app/main.py --host 0.0.0.0"
+      bash -c "/opt/venv/bin/alembic upgrade head && /opt/venv/bin/fastapi dev app/main.py --host 0.0.0.0"
     ports:
       - "8000:8000"
     environment:
@@ -36,7 +36,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: http://localhost:8000
+      VITE_API_BASE_URL: http://localhost:8000/api
     volumes:
       - ./web/src:/app/src
     depends_on:

@@ -23,6 +23,7 @@ class ErrorCode(StrEnum):
     FILE_NOT_FOUND = "FILE_NOT_FOUND"
     UNSUPPORTED_FILE_TYPE = "UNSUPPORTED_FILE_TYPE"
     INVALID_FILE_NAME = "INVALID_FILE_NAME"
+    FILE_TOO_LARGE = "FILE_TOO_LARGE"
     # Chat
     CHAT_NOT_FOUND = "CHAT_NOT_FOUND"
     # External services
@@ -60,6 +61,10 @@ class BadRequestError(AppError):
 
 class NotFoundError(AppError):
     status_code = 404
+
+
+class PayloadTooLargeError(AppError):
+    status_code = 413
 
 
 class UnsupportedMediaTypeError(AppError):

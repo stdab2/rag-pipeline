@@ -4,9 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.chat.models import Role
 from app.modules.chat.repository import ChatRepository, MessageRepository
-from app.modules.chat.schemas import MessageCreate, MessageRead
+from app.modules.chat.schemas import ChatRead, MessageCreate, MessageRead
 from app.rag.generation import AIService
 from app.rag.retrieval import Retriever
+
+DEFAULT_CHAT_TITLE = "NEW CHAT"
 
 
 class ChatService:
@@ -21,6 +23,11 @@ class ChatService:
         self.message_repository = message_repository
         self.retriever = retriever
         self.ai_service = ai_service
+
+    async def create_chat(self, session: AsyncSession) -> ChatRead:
+        chat = await self.chat_repository.create_chat(session, DEFAULT_CHAT_TITLE)
+        await session.commit()
+        return chat
 
     async def get_ai_response(
         self, session: AsyncSession, message_data: MessageCreate
