@@ -9,3 +9,11 @@ output "uploads_bucket" {
 output "ecr_repository_url" {
   value = aws_ecr_repository.api.repository_url
 }
+
+output "api_function_name" {
+  value = aws_lambda_function.api.function_name
+}
+
+output "api_function_url" {
+  value = aws_lambda_function_url.api.function_url
+}
