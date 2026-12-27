@@ -17,3 +17,11 @@ output "api_function_name" {
 output "api_function_url" {
   value = aws_lambda_function_url.api.function_url
 }
+
+output "cloudfront_distribution_id" {
+  value = aws_cloudfront_distribution.main.id
+}
+
+output "cloudfront_url" {
+  value = "https://${aws_cloudfront_distribution.main.domain_name}"
+}
