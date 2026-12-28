@@ -73,6 +73,87 @@ Read by Vite at build time, from the environment or `web/.env`.
 |---|---|---|
 | `VITE_API_BASE_URL` | yes | Base URL of the API, `/api` included: `http://localhost:8000/api` locally, `/api` when the web app and the API share a domain. |
 
+## Deploying
+
+Production runs on AWS: the web app on S3 behind CloudFront, the API on Lambda as a container image, Postgres on Neon. The infrastructure lives in `infra/` (Terraform). The steps below assume it is applied and that your AWS profile has admin access.
+
+The public URL is `terraform output -raw cloudfront_url`. The API is served under `/api` on the same domain.
+
+### Setup
+
+Run from the repo root:
+
+```bash
+cd infra
+REPO=$(terraform output -raw ecr_repository_url)
+FN=$(terraform output -raw api_function_name)
+WEB=$(terraform output -raw web_bucket)
+DIST=$(terraform output -raw cloudfront_distribution_id)
+CF=$(terraform output -raw cloudfront_url)
+cd ..
+```
+
+### Database migrations
+
+Run before deploying an API version that needs them, from `api/`, with `RAG_PIPELINE_POSTGRES_DB_URL` set to the Neon URL:
+
+```bash
+uv run alembic upgrade head
+```
+
+A migration must still work with the previous API version, or a rollback will break.
+
+### API
+
+Note the image currently live, for a rollback:
+
+```bash
+aws lambda get-function --function-name $FN --query Code.ImageUri --output text
+```
+
+Build, push, and switch the function to the new image:
+
+```bash
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${REPO%%/*}
+SHA=$(git rev-parse --short HEAD)
+docker buildx build --platform linux/amd64 --provenance=false -t $REPO:$SHA --push ./api
+aws lambda update-function-code --function-name $FN --image-uri $REPO:$SHA
+aws lambda wait function-updated-v2 --function-name $FN
+```
+
+`--provenance=false` is required: Lambda rejects image manifests that carry attestations.
+
+### Web
+
+```bash
+cd web
+VITE_API_BASE_URL=/api npm run build
+aws s3 sync dist s3://$WEB --delete
+aws cloudfront create-invalidation --distribution-id $DIST --paths "/*"
+cd ..
+```
+
+### Check
+
+```bash
+curl -f $CF/api/health
+curl -f $CF/
+```
+
+Then, in the browser: upload a PDF, ask a question about it, reindex it, delete it, and reload `/files` directly.
+
+### Rollback
+
+Point the function back at the previous image:
+
+```bash
+aws lambda update-function-code --function-name $FN --image-uri <previous image URI>
+aws lambda wait function-updated-v2 --function-name $FN
+curl -f $CF/api/health
+```
+
+ECR keeps only the last 3 images, so only those can be rolled back to. To roll back the web app, check out the previous commit and run the web steps again.
+
 ## Project structure
 
 ```

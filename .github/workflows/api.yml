@@ -2,7 +2,7 @@ name: api
 
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
     paths:
       - "api/**"
       - ".github/workflows/api.yml"
@@ -11,12 +11,13 @@ on:
       - "api/**"
       - ".github/workflows/api.yml"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: api-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
