@@ -14,7 +14,7 @@ export function UploadPage() {
 			<div className="mb-6">
 				<h1 className="text-xl font-semibold text-aws-text">Upload Documents</h1>
 				<p className="text-sm text-aws-muted mt-1">
-					Add some files to your knowledge base for indexing and retrieval.
+					Add files to your knowledge base for indexing and retrieval.
 				</p>
 			</div>
 
