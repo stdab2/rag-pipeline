@@ -68,3 +68,23 @@ jobs:
 
       - name: Apply migrations
         run: uv run --no-sync alembic upgrade head
+
+  deploy-api:
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Update function image
+        run: |
+          aws lambda update-function-code \
+            --function-name "${{ vars.LAMBDA_FUNCTION }}" \
+            --image-uri "${{ vars.ECR_REPOSITORY }}:${{ github.sha }}"
+
+      - name: Wait for update
+        run: aws lambda wait function-updated-v2 --function-name "${{ vars.LAMBDA_FUNCTION }}"
