@@ -45,3 +45,26 @@ jobs:
           provenance: false
           push: true
           tags: ${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+
+  migrate:
+    needs: build-api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    defaults:
+      run:
+        working-directory: api
+    env:
+      RAG_PIPELINE_POSTGRES_DB_URL: ${{ secrets.NEON_DATABASE_URL }}
+      RAG_PIPELINE_OPENAI_API_KEY: dummy
+      RAG_PIPELINE_EMBEDDING_MODEL: text-embedding-3-small
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked --no-dev
+
+      - name: Apply migrations
+        run: uv run --no-sync alembic upgrade head
